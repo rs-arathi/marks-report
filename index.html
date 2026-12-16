@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Marks Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #172033;
+      background: #f3f6fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 48px 20px;
+    }
+
+    main {
+      width: min(900px, 100%);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #52647e;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 2.8rem);
+    }
+
+    .subtitle {
+      margin: 10px 0 28px;
+      color: #52647e;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card, .report {
+      border: 1px solid #e1e7f0;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgb(23 32 51 / 5%);
+    }
+
+    .card {
+      padding: 20px;
+    }
+
+    .card-label {
+      margin: 0 0 8px;
+      color: #52647e;
+      font-size: 0.9rem;
+    }
+
+    .card-value {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .report {
+      overflow: hidden;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .report-heading {
+      padding: 20px 22px;
+      border-bottom: 1px solid #e1e7f0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 14px 22px;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    th {
+      color: #52647e;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    td.numeric, th.numeric {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .average-cell {
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      min-width: 760px;
+    }
+
+    .highest {
+      margin: 18px 0 0;
+      padding: 16px 18px;
+      border: 1px solid #b9e8d0;
+      border-radius: 12px;
+      background: #edfbf3;
+      color: #145c37;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 32px 14px;
+      }
+
+      th, td {
+        padding: 12px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Academic overview</p>
+    <h1>Student Marks Report</h1>
+    <p class="subtitle">Subject-wise results and average performance.</p>
+
+    <section class="summary" aria-label="Report summary">
+      <article class="card">
+        <p class="card-label">Students</p>
+        <p class="card-value" id="student-count"></p>
+      </article>
+      <article class="card">
+        <p class="card-label">Subjects recorded</p>
+        <p class="card-value" id="subject-count"></p>
+      </article>
+      <article class="card">
+        <p class="card-label">Class average</p>
+        <p class="card-value" id="class-average"></p>
+      </article>
+    </section>
+
+    <section class="report" aria-labelledby="report-title">
+      <div class="report-heading">
+        <h2 id="report-title">All student results</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="table-headings"></tr>
+          </thead>
+          <tbody id="student-results"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="highest" id="highest-average" role="status"></p>
+  </main>
+
+  <script>
+    const subjects = [
+      "Mathematics",
+      "Science",
+      "English",
+      "Social Studies",
+      "Computer Science"
+    ];
+    const students = [
+      { slNo: 1, name: "Aarav Sharma", age: 16, marks: [88, 92, 85, 90, 95] },
+      { slNo: 2, name: "Diya Patel", age: 15, marks: [94, 91, 96, 89, 93] },
+      { slNo: 3, name: "Arjun Kumar", age: 17, marks: [76, 82, 79, 85, 80] },
+      { slNo: 4, name: "Ananya Singh", age: 16, marks: [90, 87, 92, 94, 91] },
+      { slNo: 5, name: "Rohan Mehta", age: 15, marks: [79, 84, 81, 77, 86] },
+      { slNo: 6, name: "Isha Reddy", age: 17, marks: [96, 94, 93, 91, 98] },
+      { slNo: 7, name: "Kabir Das", age: 16, marks: [83, 78, 85, 80, 87] },
+      { slNo: 8, name: "Meera Nair", age: 15, marks: [91, 95, 89, 93, 92] },
+      { slNo: 9, name: "Vihaan Gupta", age: 17, marks: [72, 80, 75, 78, 82] },
+      { slNo: 10, name: "Sana Khan", age: 16, marks: [97, 96, 94, 98, 95] }
+    ];
+
+    const average = (student) => {
+      return student.marks.reduce((total, mark) => total + mark, 0) / student.marks.length;
+    };
+
+    const formatMark = (mark) => Number.isInteger(mark) ? mark : mark.toFixed(2);
+    const highestStudent = students.reduce((highest, student) =>
+      average(student) > average(highest) ? student : highest
+    );
+    const tableHeadings = document.getElementById("table-headings");
+    const studentResults = document.getElementById("student-results");
+
+    for (const heading of ["Sl No", "Name", "Age", ...subjects, "Average"]) {
+      const cell = document.createElement("th");
+      cell.scope = "col";
+      cell.textContent = heading;
+      if (heading === "Age" || subjects.includes(heading) || heading === "Average") {
+        cell.className = "numeric";
+      }
+      tableHeadings.append(cell);
+    }
+
+    for (const student of students) {
+      const row = document.createElement("tr");
+      const values = [student.slNo, student.name, student.age, ...student.marks, formatMark(average(student))];
+
+      for (const [index, value] of values.entries()) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        if (index >= 2) {
+          cell.className = index === values.length - 1 ? "numeric average-cell" : "numeric";
+        }
+        row.append(cell);
+      }
+      studentResults.append(row);
+    }
+
+    document.getElementById("student-count").textContent = students.length;
+    document.getElementById("subject-count").textContent =
+      subjects.length;
+    document.getElementById("class-average").textContent =
+      formatMark(students.reduce((total, student) => total + average(student), 0) / students.length);
+    document.getElementById("highest-average").textContent =
+      `Highest average: ${highestStudent.name} (${formatMark(average(highestStudent))})`;
+  </script>
+</body>
+</html>
